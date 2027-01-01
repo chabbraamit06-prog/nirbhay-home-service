@@ -1715,8 +1715,8 @@ window.NIRBHAY_CONFIG = {
 <script>
 (function(){
   var CATS = [
-    {mount:"xkRepair", title:"🔌 Electrician — Extra Kaam", cat:"Electrician", items:[
-      ["Switch badalna",99,"h-switch"],["Fan lagana",299,"h-fan"],["Light lagana",149,"💡"],["MCB badalna",249,"⚡"],["Wiring fault dhoondhna",199,"h-elec"]]},
+    {mount:"xkRepair", title:"🔌 Electrician — Extra Kaam", cat:"Electrician", finalRate:true, items:[
+      ["Switch badalna",50,"h-switch"],["Fan ek utaar kar dusra lagana",200,"h-fan"],["Naya fan lagana",100,"🌀"],["Tubelight change karna",100,"💡"],["MCB change",150,"⚡"],["New LED TV installation",300,"📺"],["New geyser installation",400,"🚿"]]},
     {mount:"xkRepair", title:"🔧 Plumber — Extra Kaam", cat:"Plumber", items:[
       ["Nal / tap leakage theek karna",199,"h-leak"],["Pipe repair",299,"h-plumb"],["Tanki fitting",499,"h-tankfit"],["Bathroom fitting",399,"🚿"]]},
     {mount:"xkRepair", title:"🪚 Carpenter — Extra Kaam", cat:"Carpenter", items:[
@@ -1733,7 +1733,7 @@ window.NIRBHAY_CONFIG = {
     var root=document.getElementById(c.mount); if(!root) return;
     var box=document.createElement("div"); box.className="xk";
     var html='<h3>'+c.title+'</h3>'
-      +'<p class="xk-sub">Customer bole “ye bhi kar do” — tap karo, bill me jud jayega. <b>Rate baad me final honge.</b></p>'
+      +'<p class="xk-sub">Customer bole “ye bhi kar do” — tap karo, bill me jud jayega.'+(c.finalRate?'':' <b>Rate baad me final honge.</b>')+'</p>'
       +'<div class="xk-visit"><span>🏠 Visit Charge (fix)</span><b>₹149</b></div>';
     box.innerHTML=html;
     c.items.forEach(function(it){
