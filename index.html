@@ -364,6 +364,11 @@ input[type=file].offer-file{padding:8px;font-size:13px;font-weight:600}
 .ratingbox textarea,.ratingbox input{width:100%;border:1.5px solid #d8c58a;border-radius:12px;padding:10px;background:#fff;font-weight:600;margin-top:6px}
 .ratingbox .stars .star{width:44px;height:44px;font-size:32px}
 .ratebtn{width:100%;margin-top:12px;background:linear-gradient(120deg,#b8860b,#f5d76e);color:#07162e;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:900;cursor:pointer}
+.ratingbox .starhint{font-size:14px;font-weight:800;color:#8a6d1f;margin:2px 0 4px}
+.micbtn{width:100%;margin-top:10px;background:linear-gradient(120deg,#0f6b3a,#25d366);color:#fff;border:0;border-radius:16px;padding:18px 14px;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 8px 20px rgba(15,107,58,.28)}
+.micbtn.listening{background:linear-gradient(120deg,#b91c1c,#ef4444);animation:micpulse 1s infinite}
+@keyframes micpulse{50%{transform:scale(1.015)}}
+.micstatus{font-size:14px;font-weight:800;color:#374151;margin-top:8px;min-height:20px;text-align:center}
 .ratedmsg{background:#e8f8ee;border:1px solid #8fd6a8;color:#087f3f;border-radius:14px;padding:12px;font-weight:800;margin-top:12px}
 @media(max-width:380px){#reviews h2.rev-title{font-size:27px}#reviews .rev-name{font-size:21px}#reviews .rev-text{font-size:17px}#reviews .rev-bigcard{padding:20px 16px 16px}}
 </style>
@@ -1633,14 +1638,18 @@ window.NIRBHAY_CONFIG = {
     return "<div class=\"ratingbox\" data-ratingbox=\""+bk.id+"\">"
       +"<h3>⭐ Kaam khatm ho gaya — Rating dein</h3>"
       +"<div class=\"meta\">Kaam: <b>"+cat+"</b></div>"
-      +"<label>1) Kaam karne wale ko rating — "+worker+" ("+cat+")</label><div class=\"stars\" data-worker-stars></div>"
-      +"<label>2) Company ko rating — Nirbhay Home Service</label><div class=\"stars\" data-company-stars></div>"
+      +"<div class=\"meta\">Rating aapki marzi hai — 1, 2, 3, 4 ya 5 star, jo sahi lage wahi dabayein.</div>"
+      +"<label>1) Kaam karne wale ko rating — "+worker+" ("+cat+")</label><div class=\"stars\" data-worker-stars></div><div class=\"starhint\" data-worker-hint>Star dabakar rating chunein</div>"
+      +"<label>2) Company ko rating — Nirbhay Home Service</label><div class=\"stars\" data-company-stars></div><div class=\"starhint\" data-company-hint>Star dabakar rating chunein</div>"
       +"<label>Aapka naam</label><input data-rating-name value=\""+esc2(bk.name||"")+"\" placeholder=\"Aapka naam\">"
-      +"<label>Review likhein</label><textarea data-rating-text placeholder=\"Kaam kaisa raha? Yahan likhein\"></textarea>"
-      +"<button type=\"button\" class=\"ratebtn\" data-rating-submit=\""+bk.id+"\">⭐ Rating Bhejein</button></div>";
+      +"<label>Review — bolkar ya likhkar</label>"
+      +"<button type=\"button\" class=\"micbtn\" data-rating-mic>🎤 Bolkar Review Likhein</button>"
+      +"<div class=\"micstatus\" data-mic-status>Speaker button dabayein aur bol dein — bola hua neeche likh jayega.</div>"
+      +"<textarea data-rating-text rows=\"3\" placeholder=\"Kaam kaisa raha? Bolkar ya yahan likhkar batayein\"></textarea>"
+      +"<button type=\"button\" class=\"ratebtn\" data-rating-submit=\""+bk.id+"\">✅ OK — Rating Bhejein</button></div>";
   }
   function paintStars(wrap){
-    var val=Number(wrap.dataset.val||5);
+    var val=Number(wrap.dataset.val||0);
     wrap.innerHTML="";
     for(var i=1;i<=5;i++){ (function(n){
       var b=document.createElement("button"); b.type="button"; b.className="star"+(n<=val?" on":""); b.textContent="★"; b.setAttribute("aria-label",n+" stars");
@@ -1651,13 +1660,70 @@ window.NIRBHAY_CONFIG = {
   }
   function bindRating(root){
     if(!root) return;
-    root.querySelectorAll("[data-worker-stars],[data-company-stars]").forEach(function(w){ if(!w.children.length){ w.dataset.val="5"; paintStars(w); } });
+    root.querySelectorAll("[data-worker-stars],[data-company-stars]").forEach(function(w){
+      if(w.dataset.bound) return; w.dataset.bound="1"; w.dataset.val="0"; paintStars(w);
+      w.addEventListener("click",function(){
+        var box=w.closest("[data-ratingbox]"); if(!box) return;
+        var hint=box.querySelector(w.hasAttribute("data-worker-stars")?"[data-worker-hint]":"[data-company-hint]");
+        if(hint) hint.textContent="Aapne "+w.dataset.val+" star chuna";
+      });
+    });
+    root.querySelectorAll("[data-rating-mic]").forEach(function(btn){
+      if(btn.dataset.bound) return; btn.dataset.bound="1";
+      btn.onclick=function(){
+        var box=btn.closest("[data-ratingbox]"); if(!box) return;
+        var tx=box.querySelector("[data-rating-text]");
+        var status=box.querySelector("[data-mic-status]");
+        var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+        if(!SR){
+          if(status) status.textContent="Is phone/browser me bolkar likhne wala option nahi hai — neeche likhkar review dein.";
+          if(tx) tx.focus();
+          return;
+        }
+        if(btn._rec){ try{btn._rec.stop();}catch(e){} return; }
+        var rec=new SR(); btn._rec=rec;
+        rec.lang="hi-IN"; rec.interimResults=true; rec.continuous=false;
+        var base=tx.value.trim();
+        btn.classList.add("listening"); btn.textContent="🔴 Sun raha hai... boliye (band karne ke liye dabayein)";
+        if(status) status.textContent="Boliye... aapki baat neeche likhi jayegi.";
+        rec.onresult=function(e){
+          var finalText="", interimText="";
+          for(var i=0;i<e.results.length;i++){
+            if(e.results[i].isFinal) finalText+=e.results[i][0].transcript;
+            else interimText+=e.results[i][0].transcript;
+          }
+          tx.value=(base?base+" ":"")+(finalText||interimText);
+          if(status) status.textContent=finalText?"Ho gaya — bola hua likh gaya. Theek lage to OK dabayein.":"Sun raha hai...";
+        };
+        rec.onerror=function(e){
+          if(status) status.textContent=(e&&e.error==="not-allowed")
+            ?"Mic ki permission nahi mili — permission dein, ya neeche likhkar review dein."
+            :"Bolkar likhna nahi ho paya — dobara try karein, ya neeche likhkar review dein.";
+        };
+        rec.onend=function(){
+          btn._rec=null; btn.classList.remove("listening"); btn.textContent="🎤 Bolkar Review Likhein";
+          if(status&&tx.value.trim()&&status.textContent.indexOf("permission")===-1&&status.textContent.indexOf("nahi ho paya")===-1)
+            status.textContent="Ho gaya — bola hua likh gaya. Theek lage to OK dabayein.";
+        };
+        try{ rec.start(); }catch(e){
+          btn._rec=null; btn.classList.remove("listening"); btn.textContent="🎤 Bolkar Review Likhein";
+          if(status) status.textContent="Mic shuru nahi ho paya — neeche likhkar review dein.";
+        }
+      };
+    });
     root.querySelectorAll("[data-rating-submit]").forEach(function(btn){
+      if(btn.dataset.bound) return; btn.dataset.bound="1";
       btn.onclick=function(){
         var box=btn.closest("[data-ratingbox]"); if(!box) return;
         var id=btn.getAttribute("data-rating-submit");
-        var ws=Number(box.querySelector("[data-worker-stars]").dataset.val||5);
-        var cs=Number(box.querySelector("[data-company-stars]").dataset.val||5);
+        var ws=Number(box.querySelector("[data-worker-stars]").dataset.val||0);
+        var cs=Number(box.querySelector("[data-company-stars]").dataset.val||0);
+        if(!ws||!cs){
+          var status=box.querySelector("[data-mic-status]");
+          if(status) status.textContent="Pehle dono jagah star dabakar rating chunein — 1 se 5, aapki marzi.";
+          box.scrollIntoView({behavior:"smooth",block:"center"});
+          return;
+        }
         var nm=box.querySelector("[data-rating-name]").value.trim()||"Customer";
         var tx=box.querySelector("[data-rating-text]").value.trim();
         bkRate(id,ws,cs,nm,tx);
