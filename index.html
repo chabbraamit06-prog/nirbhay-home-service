@@ -386,8 +386,10 @@ input[type=file].offer-file{padding:8px;font-size:13px;font-weight:600}
 #reviews .rev-bigstars span:nth-child(5){animation-delay:.56s}
 @keyframes revStarPop{50%{transform:translateY(-5px) scale(1.16)}}
 #reviews .rev-trust{display:none}
-#reviews .rev-video{position:relative;overflow:hidden;aspect-ratio:16/9;border:2px solid rgba(245,215,110,.8);border-radius:22px;background:radial-gradient(90% 120% at 50% 0%,#1d4076 0%,#0a1f3f 55%,#050f22 100%);box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 30px rgba(212,175,55,.25);display:grid;place-items:center;text-align:center;padding:20px;margin:0 0 16px}
-#reviews .rev-video:before{content:"";position:absolute;inset:10px;border:1px dashed rgba(245,215,110,.45);border-radius:16px;pointer-events:none}
+#reviews .rev-video-title{margin:0 0 12px;color:#fff;font-size:26px;line-height:1.2;text-align:center;text-shadow:0 2px 14px rgba(245,183,1,.45)}
+#reviews .rev-video{position:relative;overflow:hidden;aspect-ratio:16/9;border:2px solid rgba(245,215,110,.8);border-radius:22px;background:#050f22;box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 30px rgba(212,175,55,.35);margin:0 0 10px}
+#reviews .rev-video video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
+#reviews .rev-video-sub{margin:0 0 16px;color:#f5d76e;font-size:16px;font-weight:800;text-align:center}
 #reviews .rev-play{width:76px;height:76px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;font-size:30px;color:#07162e;background:radial-gradient(circle at 32% 28%,#ffe98a,#f5b301 62%,#b8860b);box-shadow:0 0 0 8px rgba(245,183,1,.18),0 0 34px rgba(245,183,1,.75);animation:revPlayPulse 1.9s ease-in-out infinite}
 @keyframes revPlayPulse{50%{transform:scale(1.07);box-shadow:0 0 0 13px rgba(245,183,1,.10),0 0 48px rgba(245,183,1,.95)}}
 #reviews .rev-video h3{position:relative;margin:0;color:#fff;font-size:24px;line-height:1.2}
@@ -652,7 +654,9 @@ window.NIRBHAY_CONFIG = {
 <section class="sec reviews-top" id="reviews" hidden>
   <div class="wrap">
     <div class="rev-head"><div class="rev-crown">♛</div><h2 class="rev-title">Customer Reviews</h2><div class="rev-sub">Nirbhay Home Service • Dayalbagh, Agra</div><div class="rev-score" aria-label="5.0 rating">5.0</div><div class="rev-bigstars" aria-hidden="true"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><p class="rev-trust" id="revTrust">5.0 ★</p></div>
-    <div class="rev-video" id="reviewVideoBox" role="img" aria-label="Review kaise dein, video yahan lagegi"><div><div class="rev-play">▶</div><h3>Review Kaise Dein - Video</h3><p>Star dabao • Speaker par bolo • Review gaya</p><small>Video yahan lagegi</small></div></div>
+    <h3 class="rev-video-title">🎬 Review Kaise Dein</h3>
+    <div class="rev-video" id="reviewVideoBox"><video src="review-video.mp4" controls playsinline preload="metadata" aria-label="Review kaise dein video"></video></div>
+    <p class="rev-video-sub">Star dabao • Speaker par bolo • Review gaya</p>
     <button type="button" class="rev-rate-cta" id="goRatingBtn">⭐ Rating Dein — Bolkar ya Likhkar</button>
     <div id="reviewList"></div>
     <p class="rev-hint">Real customer words shared on WhatsApp</p>
