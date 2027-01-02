@@ -418,6 +418,25 @@ input[type=file].offer-file{padding:8px;font-size:13px;font-weight:600}
 @media(max-width:380px){#reviews .rev-score{font-size:54px}#reviews .rev-bigstars{font-size:34px;letter-spacing:5px}#reviews .rev-video h3{font-size:21px}}
 @media(prefers-reduced-motion:reduce){#reviews .rev-head,#reviews .rev-head:before,#reviews .rev-bigstars span,#reviews .rev-play{animation:none}}
 
+
+/* lock + trending */
+.lockbtn{width:34px;height:34px;border-radius:50%;border:1px solid rgba(201,162,74,.55);background:rgba(255,253,248,.75);font-size:15px;cursor:pointer;opacity:.75;padding:0}
+.lockchoice{max-width:1100px;margin:8px auto 0;padding:0 10px}
+.lockchoice .box{display:flex;gap:8px;background:#0b1e52;border:1.5px solid #ffd75e;border-radius:16px;padding:10px}
+.lockchoice button{flex:1;border:0;border-radius:12px;padding:12px 6px;font-weight:800;cursor:pointer;color:#fff;background:linear-gradient(160deg,#123a8f,#0b1e52)}
+.lockchoice button:last-child{background:linear-gradient(160deg,#b45309,#7c2d12)}
+.searchbar{max-width:1100px;margin:10px auto 0;padding:0 10px}
+.searchbar input{width:100%;border:1.5px solid var(--line);border-radius:99px;padding:11px 18px;background:#fffdf8;font-weight:700;outline:none}
+.searchbar input:focus{border-color:#c9a24a;box-shadow:0 0 0 3px rgba(201,162,74,.2)}
+.trending{max-width:1100px;margin:12px auto 2px;padding:0 10px}
+.trending h2{font-size:19px;margin:0 2px 8px}
+.trendrow{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.trendcard{flex:0 0 150px;scroll-snap-align:start;border:1.5px solid rgba(212,175,55,.6);border-radius:16px;overflow:hidden;background:#fffdf8;cursor:pointer;text-align:left;padding:0;box-shadow:0 3px 12px rgba(20,16,4,.12)}
+.trendcard img{width:100%;height:96px;object-fit:cover;background:#eee}
+.trendcard .t{padding:8px 10px 10px}
+.trendcard b{display:block;font-size:13.5px;line-height:1.25}
+.trendcard span{color:#0f6b3a;font-weight:800;font-size:13px}
+.trendcard small{display:block;color:#8a6416;font-weight:800;font-size:10.5px;letter-spacing:.06em}
 </style>
 <style>
 /* Role boxes - Type 3 Teen Rang Alag */
@@ -612,17 +631,21 @@ window.NIRBHAY_CONFIG = {
     <nav class="tnav">
       <a class="hide" href="#sofa">Cleaning</a>
       <a class="hide" href="#repair">Repair</a>
-      <button class="btn gold sm" type="button" id="openCartNav">Your Order</button>
+      <button class="btn gold sm" type="button" id="openCartNav">Your Order</button><button type="button" class="lockbtn" id="lockBtn" aria-label="Login" title="Login">🔐</button>
     </nav>
   </div>
 </header>
-<div class="rolebar" id="roleBar">
-  <div class="rolerow">
-    <button type="button" class="c" id="roleCustomer">🙋 Only for Customer<small>bina code</small></button>
-    <button type="button" class="b" id="roleOwner">👑 Only for Owner<small>🔐 code lagega</small></button>
-    <button type="button" class="s" id="roleService">🛠️ Only for Service Partner<small>🔐 code lagega</small></button>
-  </div>
-</div>
+<div class="lockchoice" id="lockChoice" hidden><div class="box">
+<button type="button" id="roleOwner">👑 Owner</button>
+<button type="button" id="roleService">🛠️ Service Partner</button>
+</div></div>
+<div class="searchbar"><input id="siteSearch" type="search" placeholder="🔍 Service dhundho — sofa, chimney, tanki..." aria-label="Service search"></div>
+<section class="trending" aria-label="Trending services"><h2>🔥 Trending — Aaj sabse zyada book ho raha hai</h2><div class="trendrow">
+<button type="button" class="trendcard" data-target="ghar"><img data-img="c-home-1bhk" alt="Home Deep Cleaning"><span class="t"><small>TRENDING</small><b>Home Deep Cleaning</b><span>Rs 1,999 se</span></span></button>
+<button type="button" class="trendcard" data-target="sofa"><img data-img="c-sofa-5" alt="Sofa Deep Cleaning"><span class="t"><small>TRENDING</small><b>Sofa Deep Cleaning</b><span>Rs 299 / seat se</span></span></button>
+<button type="button" class="trendcard" data-target="chimney"><img data-img="c-chim-manual" alt="Chimney Cleaning"><span class="t"><small>TRENDING</small><b>Chimney Cleaning</b><span>Rs 799 se</span></span></button>
+<button type="button" class="trendcard" data-target="chimney"><img data-img="c-tank-500" alt="Tanki Cleaning"><span class="t"><small>TRENDING</small><b>Tanki Cleaning</b><span>Rs 499 se</span></span></button>
+</div></section>
 <div class="revline"><button type="button" id="toggleReviews" aria-expanded="false" aria-controls="reviews"><span class="rb-stars" aria-hidden="true"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></span><span class="rb-big">5.0 Customer Reviews</span><span class="rb-small" id="revBtnSmall">Dabao • Dekho • Bharosa Karo</span></button></div>
 <div class="codegate" id="codeGate" hidden>
   <div class="box">
@@ -1637,9 +1660,10 @@ window.NIRBHAY_CONFIG = {
     return document.querySelectorAll("section.sec, footer, .cartbar, .preview-flag");
   }
   function markOn(key){
-    for(var k in btns){ btns[k].classList.toggle("on",k===key); }
+    for(var k in btns){ if(btns[k]) btns[k].classList.toggle("on",k===key); }
   }
   function showCustomer(){
+    var lc=document.getElementById("lockChoice"); if(lc) lc.hidden=true;
     pending=null; gate.hidden=true; err.style.display="none"; input.value="";
     panels.owner.hidden=true; panels.service.hidden=true; var cp=document.getElementById("customerPanel"); if(cp){ cp.hidden=false; cp.style.display=""; cp.setAttribute("aria-hidden","false"); } bkRender();
     siteEls().forEach(function(el){ el.style.display=""; });
@@ -1651,7 +1675,7 @@ window.NIRBHAY_CONFIG = {
   function askCode(key){
     pending=key;
     document.getElementById("gateTitle").textContent="🔐 Only for "+NAMES[key];
-    document.getElementById("gateHint").textContent="Code daalo, tabhi panel khulega. (Test demo code: "+CODES[key]+")";
+    document.getElementById("gateHint").textContent="Code daalo, tabhi panel khulega.";
     err.style.display="none"; input.value="";
     gate.hidden=false;
     gate.scrollIntoView({behavior:"smooth",block:"center"});
@@ -1926,6 +1950,7 @@ window.NIRBHAY_CONFIG = {
   document.addEventListener("DOMContentLoaded",closeCustomerPanel);
   bkRender(); trackRender();
   function openPanel(key){
+    var lc2=document.getElementById("lockChoice"); if(lc2) lc2.hidden=true;
     bkRender();
     gate.hidden=true; err.style.display="none"; input.value="";
     siteEls().forEach(function(el){ el.style.display="none"; });
@@ -1939,7 +1964,7 @@ window.NIRBHAY_CONFIG = {
     if(input.value.trim()===CODES[pending]){ var k=pending; pending=null; openPanel(k); }
     else { err.style.display="block"; input.value=""; input.focus(); }
   }
-  btns.customer.addEventListener("click",showCustomer);
+  if(btns.customer) btns.customer.addEventListener("click",showCustomer);
   var revBtn=document.getElementById("toggleReviews");
   var revSec=document.getElementById("reviews");
   if(revBtn && revSec){
@@ -2077,6 +2102,24 @@ window.NIRBHAY_CONFIG = {
       dots.forEach(function(d,j){ d.classList.toggle("on",j===i); });
     });
   },{passive:true});
+})();
+</script>
+<script>
+(function(){
+  var lock=document.getElementById("lockBtn"), choice=document.getElementById("lockChoice");
+  if(lock&&choice) lock.addEventListener("click",function(){ choice.hidden=!choice.hidden; if(!choice.hidden) choice.scrollIntoView({behavior:"smooth",block:"center"}); });
+  document.querySelectorAll(".trendcard").forEach(function(card){
+    var img=card.querySelector("img[data-img]");
+    try{ if(img && typeof IMG!=="undefined" && IMG[img.getAttribute("data-img")]) img.src=IMG[img.getAttribute("data-img")]; }catch(e){}
+    card.addEventListener("click",function(){ var t=document.getElementById(card.getAttribute("data-target")); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); });
+  });
+  var inp=document.getElementById("siteSearch");
+  if(inp) inp.addEventListener("keydown",function(e){
+    if(e.key!=="Enter") return;
+    var q=inp.value.trim().toLowerCase(); if(!q) return;
+    var secs=document.querySelectorAll("section.sec");
+    for(var i=0;i<secs.length;i++){ if(secs[i].textContent.toLowerCase().indexOf(q)>-1){ secs[i].scrollIntoView({behavior:"smooth",block:"start"}); return; } }
+  });
 })();
 </script>
 </body>
