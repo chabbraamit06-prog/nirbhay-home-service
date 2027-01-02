@@ -510,9 +510,18 @@ input[type=file].offer-file{padding:8px;font-size:13px;font-weight:600}
 </style>
 <style>
 [hidden]{display:none!important}
-.revline{max-width:1100px;margin:8px auto 2px;padding:0 10px}
-.revline button{width:100%;background:#fffdf8;color:#14213d;border:1.5px solid #d4af37;border-radius:999px;padding:9px 12px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(20,16,4,.12)}
+.revline{max-width:1100px;margin:10px auto 4px;padding:0 10px}
+.revline button{width:100%;background:linear-gradient(135deg,#0b1e52,#123a8f);color:#fff;border:2px solid #ffd75e;border-radius:18px;padding:16px 14px;font-family:inherit;font-weight:800;cursor:pointer;box-shadow:0 0 24px rgba(255,215,94,.45);position:relative;overflow:hidden}
 .revline button:active{transform:scale(.99)}
+.revline .rb-stars{font-size:34px;letter-spacing:4px;color:#ffd75e;text-shadow:0 0 14px rgba(255,215,94,.9);display:block;line-height:1.15}
+.revline .rb-stars span{display:inline-block;animation:rbpop 1.6s ease-in-out infinite}
+.revline .rb-stars span:nth-child(2){animation-delay:.15s}.revline .rb-stars span:nth-child(3){animation-delay:.3s}.revline .rb-stars span:nth-child(4){animation-delay:.45s}.revline .rb-stars span:nth-child(5){animation-delay:.6s}
+@keyframes rbpop{0%,100%{transform:scale(1)}50%{transform:scale(1.25) rotate(-6deg)}}
+.revline button:after{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:rbshine 2.4s infinite;pointer-events:none}
+@keyframes rbshine{to{left:130%}}
+.revline .rb-big{font-size:21px;display:block;margin-top:6px}
+.revline .rb-small{font-size:13px;opacity:.92;display:block;margin-top:3px;font-weight:600}
+@media(prefers-reduced-motion:reduce){.revline .rb-stars span,.revline button:after{animation:none}}
 </style>
 </head>
 <body>
@@ -614,7 +623,7 @@ window.NIRBHAY_CONFIG = {
     <button type="button" class="s" id="roleService">🛠️ Only for Service Partner<small>🔐 code lagega</small></button>
   </div>
 </div>
-<div class="revline"><button type="button" id="toggleReviews" aria-expanded="false" aria-controls="reviews">⭐⭐⭐⭐⭐ Customer Reviews - Dekhein</button></div>
+<div class="revline"><button type="button" id="toggleReviews" aria-expanded="false" aria-controls="reviews"><span class="rb-stars" aria-hidden="true"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></span><span class="rb-big">5.0 Customer Reviews</span><span class="rb-small" id="revBtnSmall">Dabao • Dekho • Bharosa Karo</span></button></div>
 <div class="codegate" id="codeGate" hidden>
   <div class="box">
     <h3 id="gateTitle">🔐 Code daalo</h3>
@@ -1635,7 +1644,7 @@ window.NIRBHAY_CONFIG = {
     panels.owner.hidden=true; panels.service.hidden=true; var cp=document.getElementById("customerPanel"); if(cp){ cp.hidden=false; cp.style.display=""; cp.setAttribute("aria-hidden","false"); } bkRender();
     siteEls().forEach(function(el){ el.style.display=""; });
     var rs=document.getElementById("reviews"); if(rs) rs.hidden=true;
-    var rb=document.getElementById("toggleReviews"); if(rb){ rb.setAttribute("aria-expanded","false"); rb.textContent="⭐⭐⭐⭐⭐ Customer Reviews - Dekhein"; }
+    var rb=document.getElementById("toggleReviews"); if(rb){ rb.setAttribute("aria-expanded","false"); var rbs2=document.getElementById("revBtnSmall"); if(rbs2) rbs2.textContent="Dabao • Dekho • Bharosa Karo"; }
     markOn("customer");
     window.scrollTo({top:0,behavior:"smooth"});
   }
@@ -1939,7 +1948,7 @@ window.NIRBHAY_CONFIG = {
       revSec.hidden=!open;
       revSec.style.display=open?"":"none";
       revBtn.setAttribute("aria-expanded",open?"true":"false");
-      revBtn.textContent=open?"⭐⭐⭐⭐⭐ Customer Reviews - Band Karein":"⭐⭐⭐⭐⭐ Customer Reviews - Dekhein";
+      var rbs=document.getElementById("revBtnSmall"); if(rbs) rbs.textContent=open?"Band Karein":"Dabao • Dekho • Bharosa Karo";
       if(open) revSec.scrollIntoView({behavior:"smooth",block:"start"});
     });
   }
